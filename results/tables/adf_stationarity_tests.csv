@@ -1,0 +1,5 @@
+variable,adf_statistic,lag_order,p_value,conclusion
+output_growth,-5.558698272639778,4,0.01,Reject unit root
+inflation,-3.8561917364009926,4,0.018291419121045278,Reject unit root
+unemployment,-2.6390857701453547,4,0.3103722855348232,Fail to reject unit root
+interest_rate,-2.8824200177770334,4,0.2090674363959062,Fail to reject unit root

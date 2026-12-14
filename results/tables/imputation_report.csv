@@ -1,0 +1,3 @@
+variable,date,imputed_value,method
+cpi,2025-10-01,324.654,Linear interpolation
+unemployment,2025-10-01,4.45,Linear interpolation

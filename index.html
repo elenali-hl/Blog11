@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Elena Li">
+<meta name="dcterms.date" content="2026-12-14">
+
+<title>Monetary Policy Shocks and the U.S. Economy: A Bayesian SVAR Approach</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="index_files/libs/clipboard/clipboard.min.js"></script>
+<script src="index_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="index_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="index_files/libs/quarto-html/popper.min.js"></script>
+<script src="index_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="index_files/libs/quarto-html/anchor.min.js"></script>
+<link href="index_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="index_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="index_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="index_files/libs/bootstrap/bootstrap-138a6193a3bd40baf1e627da441a4734.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">1. Introduction</a></li>
+  <li><a href="#data-and-exploratory-analysis" id="toc-data-and-exploratory-analysis" class="nav-link" data-scroll-target="#data-and-exploratory-analysis">2. Data and Exploratory Analysis</a></li>
+  <li><a href="#bayesian-structural-var" id="toc-bayesian-structural-var" class="nav-link" data-scroll-target="#bayesian-structural-var">3. Bayesian Structural VAR</a></li>
+  <li><a href="#mcmc-estimation-and-convergence" id="toc-mcmc-estimation-and-convergence" class="nav-link" data-scroll-target="#mcmc-estimation-and-convergence">4. MCMC Estimation and Convergence</a></li>
+  <li><a href="#empirical-results" id="toc-empirical-results" class="nav-link" data-scroll-target="#empirical-results">5. Empirical Results</a></li>
+  <li><a href="#conclusion-and-limitations" id="toc-conclusion-and-limitations" class="nav-link" data-scroll-target="#conclusion-and-limitations">6. Conclusion and Limitations</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Monetary Policy Shocks and the U.S. Economy: A Bayesian SVAR Approach</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">R</div>
+    <div class="quarto-category">Bayesian Statistics</div>
+    <div class="quarto-category">Macroeconomics</div>
+    <div class="quarto-category">MCMC</div>
+  </div>
+  </div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Elena Li </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 14, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">1. Introduction</h2>
+<p>How does an unexpected increase in the federal funds rate affect U.S. output growth, inflation, and unemployment?</p>
+<p>Conventional monetary theory predicts that higher interest rates discourage consumption and investment, reduce inflationary pressure, and increase unemployment. However, observed interest rate changes also reflect the Federal Reserve’s responses to economic conditions, making causal identification challenging.</p>
+<p>This project estimates a Bayesian Structural Vector Autoregression (SVAR) using Markov Chain Monte Carlo (MCMC) to examine macroeconomic responses to an unexpected 25-basis-point increase in the federal funds rate.</p>
+</section>
+<section id="data-and-exploratory-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="data-and-exploratory-analysis">2. Data and Exploratory Analysis</h2>
+<p>The analysis uses four macroeconomic indicators from the <a href="https://fred.stlouisfed.org/">Federal Reserve Economic Data (FRED)</a> database.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>FRED Series</th>
+<th>Transformation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Real GDP</td>
+<td>GDPC1</td>
+<td>Quarterly log growth</td>
+</tr>
+<tr class="even">
+<td>Consumer Price Index</td>
+<td>CPIAUCSL</td>
+<td>Quarterly average and log growth</td>
+</tr>
+<tr class="odd">
+<td>Unemployment Rate</td>
+<td>UNRATE</td>
+<td>Quarterly average</td>
+</tr>
+<tr class="even">
+<td>Federal Funds Rate</td>
+<td>FEDFUNDS</td>
+<td>Quarterly average</td>
+</tr>
+</tbody>
+</table>
+<p>GDP growth and inflation are calculated as:</p>
+<p><span class="math display">\[
+g_t = 100[\log(GDP_t)-\log(GDP_{t-1})]
+\]</span></p>
+<p><span class="math display">\[
+\pi_t = 100[\log(CPI_t)-\log(CPI_{t-1})]
+\]</span></p>
+<p>Two missing monthly observations in October 2025 are linearly interpolated. The resulting dataset contains 143 quarterly observations from 1990Q2 to 2025Q4.</p>
+<div id="fig-macro" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-macro-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="results/figures/fig1_macro_time_series.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-macro-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: U.S. macroeconomic indicators. Shaded regions indicate NBER recessions.
+</figcaption>
+</figure>
+</div>
+<p>The series capture the global financial crisis, prolonged near-zero interest rates, and the COVID-19 recession. Augmented Dickey-Fuller tests reject unit roots for GDP growth and inflation but not for unemployment or interest rates. The latter are retained in levels for interpretability.</p>
+<div id="fig-lags" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-lags-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="results/figures/fig3_var_lag_selection.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lags-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: VAR lag-order selection using four information criteria.
+</figcaption>
+</figure>
+</div>
+<p>All four lag-selection criteria—AIC, BIC, HQIC, and FPE—recommend two lags, leaving 141 estimation observations.</p>
+</section>
+<section id="bayesian-structural-var" class="level2">
+<h2 class="anchored" data-anchor-id="bayesian-structural-var">3. Bayesian Structural VAR</h2>
+<section id="reduced-form-var" class="level3">
+<h3 class="anchored" data-anchor-id="reduced-form-var">Reduced-Form VAR</h3>
+<p>Let the vector of endogenous variables be:</p>
+<p><span class="math display">\[
+Y_t =
+\begin{bmatrix}
+g_t \\
+\pi_t \\
+u_t \\
+i_t
+\end{bmatrix}
+\]</span></p>
+<p>The reduced-form VAR(2) is:</p>
+<p><span class="math display">\[
+Y_t = c+A_1Y_{t-1}+A_2Y_{t-2}+e_t,
+\qquad e_t\sim N(0,\Sigma)
+\]</span></p>
+<p>Because reduced-form innovations may be contemporaneously correlated, an interest rate innovation cannot directly be interpreted as an exogenous monetary policy shock.</p>
+</section>
+<section id="structural-identification" class="level3">
+<h3 class="anchored" data-anchor-id="structural-identification">Structural Identification</h3>
+<p>Structural innovations are identified through:</p>
+<p><span class="math display">\[
+e_t=P\varepsilon_t,
+\qquad
+\varepsilon_t\sim N(0,I)
+\]</span></p>
+<p>where:</p>
+<p><span class="math display">\[
+\Sigma=PP'
+\]</span></p>
+<p>A lower-triangular Cholesky decomposition imposes the recursive ordering:</p>
+<p><span class="math display">\[
+\text{GDP Growth}
+\rightarrow
+\text{Inflation}
+\rightarrow
+\text{Unemployment}
+\rightarrow
+\text{Interest Rate}
+\]</span></p>
+<p>The Federal Reserve can respond contemporaneously to macroeconomic conditions, while other variables respond to monetary policy shocks only in subsequent quarters. This restriction identifies the monetary policy shock conditional on the assumed ordering.</p>
+</section>
+<section id="prior-likelihood-and-posterior" class="level3">
+<h3 class="anchored" data-anchor-id="prior-likelihood-and-posterior">Prior, Likelihood, and Posterior</h3>
+<p>Writing the VAR in matrix form:</p>
+<p><span class="math display">\[
+Y=XB+E
+\]</span></p>
+<p>a conjugate matrix-normal inverse-Wishart prior is specified:</p>
+<p><span class="math display">\[
+B\mid\Sigma\sim MN(B_0,V_0,\Sigma)
+\]</span></p>
+<p><span class="math display">\[
+\Sigma\sim IW(\nu_0,S_0)
+\]</span></p>
+<p>Most coefficient prior means are zero, except the first own-lag coefficients of unemployment and interest rates, which are centered at 0.8 to reflect persistence. Prior variances decrease with lag length.</p>
+<p>Under Gaussian innovations, the likelihood is:</p>
+<p><span class="math display">\[
+p(Y\mid B,\Sigma)
+\propto
+|\Sigma|^{-T/2}
+\exp\left[
+-\frac{1}{2}
+\operatorname{tr}
+\left(
+\Sigma^{-1}(Y-XB)'(Y-XB)
+\right)
+\right]
+\]</span></p>
+<p>Bayes’ rule combines the prior and likelihood:</p>
+<p><span class="math display">\[
+p(B,\Sigma\mid Y)
+\propto
+p(Y\mid B,\Sigma)p(B\mid\Sigma)p(\Sigma)
+\]</span></p>
+<p>Unlike a single point estimate, the posterior distribution captures uncertainty about model parameters and dynamic responses.</p>
+</section>
+</section>
+<section id="mcmc-estimation-and-convergence" class="level2">
+<h2 class="anchored" data-anchor-id="mcmc-estimation-and-convergence">4. MCMC Estimation and Convergence</h2>
+<p>Gibbs sampling alternates between drawing VAR coefficients conditional on the covariance matrix and drawing the covariance matrix conditional on the coefficients.</p>
+<p>Four chains are run for 6,000 iterations each, discarding the first 2,000 iterations as burn-in. This produces 16,000 retained posterior draws.</p>
+<div id="fig-trace" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-trace-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="results/figures/fig4_mcmc_trace.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-trace-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Trace plots for selected coefficients, residual variance, and the maximum companion-matrix eigenvalue.
+</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Diagnostic</th>
+<th style="text-align: right;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Retained posterior draws</td>
+<td style="text-align: right;">16,000</td>
+</tr>
+<tr class="even">
+<td>Maximum R-hat</td>
+<td style="text-align: right;">Approximately 1.00</td>
+</tr>
+<tr class="odd">
+<td>Minimum bulk ESS</td>
+<td style="text-align: right;">13,398</td>
+</tr>
+<tr class="even">
+<td>Minimum tail ESS</td>
+<td style="text-align: right;">14,694</td>
+</tr>
+<tr class="odd">
+<td>Diagnostics passing thresholds</td>
+<td style="text-align: right;">47 / 47</td>
+</tr>
+<tr class="even">
+<td>Dynamically stable draws</td>
+<td style="text-align: right;">15,905 (99.41%)</td>
+</tr>
+</tbody>
+</table>
+<p>The chains exhibit good mixing without visible trends. All R-hat statistics are below 1.01, and effective sample sizes substantially exceed 400, providing strong evidence of convergence.</p>
+<p>Impulse responses are calculated using the 15,905 posterior draws whose companion-matrix eigenvalues lie inside the unit circle.</p>
+</section>
+<section id="empirical-results" class="level2">
+<h2 class="anchored" data-anchor-id="empirical-results">5. Empirical Results</h2>
+<section id="structural-impulse-responses" class="level3">
+<h3 class="anchored" data-anchor-id="structural-impulse-responses">Structural Impulse Responses</h3>
+<p>For each stable posterior draw, impulse responses are propagated recursively:</p>
+<p><span class="math display">\[
+\Psi_0=I,\qquad \Psi_1=A_1
+\]</span></p>
+<p><span class="math display">\[
+\Psi_h=A_1\Psi_{h-1}+A_2\Psi_{h-2},
+\qquad h\geq2
+\]</span></p>
+<p>The monetary policy response is:</p>
+<p><span class="math display">\[
+IRF_h=
+\frac{0.25}{P_{44}}\Psi_hPe_4
+\]</span></p>
+<p>where <span class="math inline">\(e_4\)</span> selects the fourth structural shock. Responses are summarized using posterior medians and pointwise 68% and 95% credible intervals.</p>
+<div id="fig-irf" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-irf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="results/figures/fig9_structural_irf.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-irf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Posterior impulse responses to a 25-basis-point monetary policy shock.
+</figcaption>
+</figure>
+</div>
+<p>The federal funds rate rises by 0.25 percentage points on impact, peaks at approximately 0.343 percentage points after two quarters, and gradually declines.</p>
+<p>Unexpectedly, GDP growth increases by approximately 0.063 percentage points after one quarter, inflation rises slightly, and unemployment initially declines. These directions contrast with conventional monetary transmission predictions.</p>
+<p>However, the 95% credible intervals for all three macroeconomic variables include zero at every post-impact horizon. The estimates therefore do not establish that monetary tightening stimulates economic activity.</p>
+</section>
+<section id="cumulative-responses" class="level3">
+<h3 class="anchored" data-anchor-id="cumulative-responses">Cumulative Responses</h3>
+<div id="fig-cumulative" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cumulative-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="results/figures/fig10_cumulative_irf.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cumulative-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Cumulative responses of real GDP and the consumer price level.
+</figcaption>
+</figure>
+</div>
+<p>Accumulating growth and inflation responses within each posterior draw produces approximate percentage changes in output and price levels.</p>
+<p>After five years, median GDP and price-level responses reach approximately 0.181% and 0.060%, respectively. Both 95% credible intervals include zero, indicating considerable uncertainty about longer-run effects.</p>
+</section>
+<section id="comparison-with-ols" class="level3">
+<h3 class="anchored" data-anchor-id="comparison-with-ols">Comparison with OLS</h3>
+<div id="fig-comparison" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="results/figures/fig11_bayesian_vs_ols.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Bayesian and OLS impulse responses under identical recursive identification.
+</figcaption>
+</figure>
+</div>
+<p>The OLS benchmark produces similar unconventional short-run response directions but generally larger initial movements in GDP growth, unemployment, and interest rates.</p>
+<p>The Bayesian responses are more moderate, consistent with the potential regularizing effects of prior shrinkage. Nevertheless, both models rely on the same structural identification assumptions.</p>
+</section>
+</section>
+<section id="conclusion-and-limitations" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion-and-limitations">6. Conclusion and Limitations</h2>
+<p>The Bayesian SVAR identifies a persistent interest rate response but provides limited evidence supporting conventional monetary transmission.</p>
+<p>The unexpected response directions may reflect omitted forward-looking information, recursive identification restrictions, or structural changes across monetary policy regimes. Moreover, retaining persistent variables in levels introduces additional specification uncertainty.</p>
+<p>Strong MCMC convergence establishes computational reliability, not the validity of economic identification. Alternative shock identification schemes, prior sensitivity analysis, and subsample estimation could help assess the robustness of these findings.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Federal Reserve Bank of St.&nbsp;Louis. <a href="https://fred.stlouisfed.org/">Federal Reserve Economic Data (FRED)</a>.</li>
+<li>National Bureau of Economic Research. <a href="https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions">U.S. Business Cycle Expansions and Contractions</a>.</li>
+<li>Sims, C. A. (1980). Macroeconomics and Reality. <em>Econometrica</em>, 48(1), 1–48.</li>
+<li>Litterman, R. B. (1986). Forecasting with Bayesian Vector Autoregressions: Five Years of Experience. <em>Journal of Business &amp; Economic Statistics</em>, 4(1), 25–38.</li>
+<li>Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., &amp; Bürkner, P. C. (2021). Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC. <em>Bayesian Analysis</em>, 16(2), 667–718.</li>
+</ul>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

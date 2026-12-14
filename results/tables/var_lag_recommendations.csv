@@ -1,0 +1,5 @@
+criterion,recommended_lag
+AIC(n),2
+HQ(n),2
+SC(n),2
+FPE(n),2

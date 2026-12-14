@@ -1,0 +1,242 @@
+
+---
+title: "Monetary Policy Shocks and the U.S. Economy: A Bayesian SVAR Approach"
+author: "Elena Li"
+date: "2026-12-14"
+categories: [R, Bayesian Statistics, Macroeconomics, MCMC]
+image: results/figures/fig9_structural_irf.png
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show code"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## 1. Introduction
+
+How does an unexpected increase in the federal funds rate affect U.S. output growth, inflation, and unemployment?
+
+Conventional monetary theory predicts that higher interest rates discourage consumption and investment, reduce inflationary pressure, and increase unemployment. However, observed interest rate changes also reflect the Federal Reserve's responses to economic conditions, making causal identification challenging.
+
+This project estimates a Bayesian Structural Vector Autoregression (SVAR) using Markov Chain Monte Carlo (MCMC) to examine macroeconomic responses to an unexpected 25-basis-point increase in the federal funds rate.
+
+## 2. Data and Exploratory Analysis
+
+The analysis uses four macroeconomic indicators from the [Federal Reserve Economic Data (FRED)](https://fred.stlouisfed.org/) database.
+
+| Variable | FRED Series | Transformation |
+|---|---|---|
+| Real GDP | GDPC1 | Quarterly log growth |
+| Consumer Price Index | CPIAUCSL | Quarterly average and log growth |
+| Unemployment Rate | UNRATE | Quarterly average |
+| Federal Funds Rate | FEDFUNDS | Quarterly average |
+
+GDP growth and inflation are calculated as:
+
+$$
+g_t = 100[\log(GDP_t)-\log(GDP_{t-1})]
+$$
+
+$$
+\pi_t = 100[\log(CPI_t)-\log(CPI_{t-1})]
+$$
+
+Two missing monthly observations in October 2025 are linearly interpolated. The resulting dataset contains 143 quarterly observations from 1990Q2 to 2025Q4.
+
+![U.S. macroeconomic indicators. Shaded regions indicate NBER recessions.](results/figures/fig1_macro_time_series.png){#fig-macro width="100%"}
+
+The series capture the global financial crisis, prolonged near-zero interest rates, and the COVID-19 recession. Augmented Dickey-Fuller tests reject unit roots for GDP growth and inflation but not for unemployment or interest rates. The latter are retained in levels for interpretability.
+
+![VAR lag-order selection using four information criteria.](results/figures/fig3_var_lag_selection.png){#fig-lags width="100%"}
+
+All four lag-selection criteria—AIC, BIC, HQIC, and FPE—recommend two lags, leaving 141 estimation observations.
+
+## 3. Bayesian Structural VAR
+
+### Reduced-Form VAR
+
+Let the vector of endogenous variables be:
+
+$$
+Y_t =
+\begin{bmatrix}
+g_t \\
+\pi_t \\
+u_t \\
+i_t
+\end{bmatrix}
+$$
+
+The reduced-form VAR(2) is:
+
+$$
+Y_t = c+A_1Y_{t-1}+A_2Y_{t-2}+e_t,
+\qquad e_t\sim N(0,\Sigma)
+$$
+
+Because reduced-form innovations may be contemporaneously correlated, an interest rate innovation cannot directly be interpreted as an exogenous monetary policy shock.
+
+### Structural Identification
+
+Structural innovations are identified through:
+
+$$
+e_t=P\varepsilon_t,
+\qquad
+\varepsilon_t\sim N(0,I)
+$$
+
+where:
+
+$$
+\Sigma=PP'
+$$
+
+A lower-triangular Cholesky decomposition imposes the recursive ordering:
+
+$$
+\text{GDP Growth}
+\rightarrow
+\text{Inflation}
+\rightarrow
+\text{Unemployment}
+\rightarrow
+\text{Interest Rate}
+$$
+
+The Federal Reserve can respond contemporaneously to macroeconomic conditions, while other variables respond to monetary policy shocks only in subsequent quarters. This restriction identifies the monetary policy shock conditional on the assumed ordering.
+
+### Prior, Likelihood, and Posterior
+
+Writing the VAR in matrix form:
+
+$$
+Y=XB+E
+$$
+
+a conjugate matrix-normal inverse-Wishart prior is specified:
+
+$$
+B\mid\Sigma\sim MN(B_0,V_0,\Sigma)
+$$
+
+$$
+\Sigma\sim IW(\nu_0,S_0)
+$$
+
+Most coefficient prior means are zero, except the first own-lag coefficients of unemployment and interest rates, which are centered at 0.8 to reflect persistence. Prior variances decrease with lag length.
+
+Under Gaussian innovations, the likelihood is:
+
+$$
+p(Y\mid B,\Sigma)
+\propto
+|\Sigma|^{-T/2}
+\exp\left[
+-\frac{1}{2}
+\operatorname{tr}
+\left(
+\Sigma^{-1}(Y-XB)'(Y-XB)
+\right)
+\right]
+$$
+
+Bayes' rule combines the prior and likelihood:
+
+$$
+p(B,\Sigma\mid Y)
+\propto
+p(Y\mid B,\Sigma)p(B\mid\Sigma)p(\Sigma)
+$$
+
+Unlike a single point estimate, the posterior distribution captures uncertainty about model parameters and dynamic responses.
+
+## 4. MCMC Estimation and Convergence
+
+Gibbs sampling alternates between drawing VAR coefficients conditional on the covariance matrix and drawing the covariance matrix conditional on the coefficients.
+
+Four chains are run for 6,000 iterations each, discarding the first 2,000 iterations as burn-in. This produces 16,000 retained posterior draws.
+
+![Trace plots for selected coefficients, residual variance, and the maximum companion-matrix eigenvalue.](results/figures/fig4_mcmc_trace.png){#fig-trace width="100%"}
+
+| Diagnostic | Result |
+|---|---:|
+| Retained posterior draws | 16,000 |
+| Maximum R-hat | Approximately 1.00 |
+| Minimum bulk ESS | 13,398 |
+| Minimum tail ESS | 14,694 |
+| Diagnostics passing thresholds | 47 / 47 |
+| Dynamically stable draws | 15,905 (99.41%) |
+
+The chains exhibit good mixing without visible trends. All R-hat statistics are below 1.01, and effective sample sizes substantially exceed 400, providing strong evidence of convergence.
+
+Impulse responses are calculated using the 15,905 posterior draws whose companion-matrix eigenvalues lie inside the unit circle.
+
+## 5. Empirical Results
+
+### Structural Impulse Responses
+
+For each stable posterior draw, impulse responses are propagated recursively:
+
+$$
+\Psi_0=I,\qquad \Psi_1=A_1
+$$
+
+$$
+\Psi_h=A_1\Psi_{h-1}+A_2\Psi_{h-2},
+\qquad h\geq2
+$$
+
+The monetary policy response is:
+
+$$
+IRF_h=
+\frac{0.25}{P_{44}}\Psi_hPe_4
+$$
+
+where $e_4$ selects the fourth structural shock. Responses are summarized using posterior medians and pointwise 68% and 95% credible intervals.
+
+![Posterior impulse responses to a 25-basis-point monetary policy shock.](results/figures/fig9_structural_irf.png){#fig-irf width="100%"}
+
+The federal funds rate rises by 0.25 percentage points on impact, peaks at approximately 0.343 percentage points after two quarters, and gradually declines.
+
+Unexpectedly, GDP growth increases by approximately 0.063 percentage points after one quarter, inflation rises slightly, and unemployment initially declines. These directions contrast with conventional monetary transmission predictions.
+
+However, the 95% credible intervals for all three macroeconomic variables include zero at every post-impact horizon. The estimates therefore do not establish that monetary tightening stimulates economic activity.
+
+### Cumulative Responses
+
+![Cumulative responses of real GDP and the consumer price level.](results/figures/fig10_cumulative_irf.png){#fig-cumulative width="100%"}
+
+Accumulating growth and inflation responses within each posterior draw produces approximate percentage changes in output and price levels.
+
+After five years, median GDP and price-level responses reach approximately 0.181% and 0.060%, respectively. Both 95% credible intervals include zero, indicating considerable uncertainty about longer-run effects.
+
+### Comparison with OLS
+
+![Bayesian and OLS impulse responses under identical recursive identification.](results/figures/fig11_bayesian_vs_ols.png){#fig-comparison width="100%"}
+
+The OLS benchmark produces similar unconventional short-run response directions but generally larger initial movements in GDP growth, unemployment, and interest rates.
+
+The Bayesian responses are more moderate, consistent with the potential regularizing effects of prior shrinkage. Nevertheless, both models rely on the same structural identification assumptions.
+
+## 6. Conclusion and Limitations
+
+The Bayesian SVAR identifies a persistent interest rate response but provides limited evidence supporting conventional monetary transmission.
+
+The unexpected response directions may reflect omitted forward-looking information, recursive identification restrictions, or structural changes across monetary policy regimes. Moreover, retaining persistent variables in levels introduces additional specification uncertainty.
+
+Strong MCMC convergence establishes computational reliability, not the validity of economic identification. Alternative shock identification schemes, prior sensitivity analysis, and subsample estimation could help assess the robustness of these findings.
+
+## References
+
+- Federal Reserve Bank of St. Louis. [Federal Reserve Economic Data (FRED)](https://fred.stlouisfed.org/).
+- National Bureau of Economic Research. [U.S. Business Cycle Expansions and Contractions](https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions).
+- Sims, C. A. (1980). Macroeconomics and Reality. *Econometrica*, 48(1), 1–48.
+- Litterman, R. B. (1986). Forecasting with Bayesian Vector Autoregressions: Five Years of Experience. *Journal of Business & Economic Statistics*, 4(1), 25–38.
+- Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., & Bürkner, P. C. (2021). Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC. *Bayesian Analysis*, 16(2), 667–718.

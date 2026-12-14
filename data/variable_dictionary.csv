@@ -1,0 +1,5 @@
+variable,description,transformation,unit
+output_growth,Real GDP growth,Quarterly log difference multiplied by 100,Quarterly log percent
+inflation,Consumer price inflation,Quarterly log difference multiplied by 100,Quarterly log percent
+unemployment,Unemployment rate,Quarterly average,Percent
+interest_rate,Federal funds rate,Quarterly average,Percent

@@ -1,0 +1,2 @@
+total_parameters,max_rhat,mean_rhat,min_bulk_ess,median_bulk_ess,min_tail_ess,median_tail_ess,parameters_passing,parameters_failing,pass_percentage
+47,1.0004922164895902,1.0001036011235507,13397.866742002248,15709.070212315868,14694.443424773144,15365.957248299483,47,0,100

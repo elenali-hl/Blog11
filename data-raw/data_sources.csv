@@ -1,0 +1,5 @@
+series_id,variable,frequency,source,url,download_date
+GDPC1,real_gdp,Quarterly,FRED,https://fred.stlouisfed.org/series/GDPC1,2026-12-14
+CPIAUCSL,cpi,Monthly,FRED,https://fred.stlouisfed.org/series/CPIAUCSL,2026-12-14
+UNRATE,unemployment,Monthly,FRED,https://fred.stlouisfed.org/series/UNRATE,2026-12-14
+FEDFUNDS,interest_rate,Monthly,FRED,https://fred.stlouisfed.org/series/FEDFUNDS,2026-12-14

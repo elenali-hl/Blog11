@@ -1,0 +1,13 @@
+package,version
+tidyverse,2.0.0
+quantmod,0.4.29
+lubridate,1.9.5
+zoo,1.9.0
+vars,1.6.1
+MCMCpack,1.7.2
+posterior,1.8.1
+bayesplot,1.17.0
+patchwork,1.3.2
+scales,1.4.0
+knitr,1.51
+tseries,0.10.63
